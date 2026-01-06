@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Resume Builder</title>
+    <!-- HTML2PDF CDN for robust PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f6;
+            --panel-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --text-color: #333;
+            --text-muted: #666;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --a4-width: 210mm;
+            --a4-height: 297mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header & Layout --- */
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 0 var(--spacing-lg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 20;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Hero Banner Styles --- */
+        .hero-banner {
+            background: linear-gradient(135deg, #233140 0%, #2c3e50 100%);
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        /* Shimmer Effect */
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.03) 50%, transparent 55%);
+            background-size: 200% 200%;
+            animation: shimmer 4s infinite linear;
+            pointer-events: none;
+        }
+
+        .hero-text-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            animation: slideDown 0.6s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hero-subtitle {
+            margin: 0;
+            font-size: 0.85rem;
+            opacity: 0.85;
+            line-height: 1.4;
+            animation: slideUp 0.6s ease-out 0.2s backwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* --- Editor Panel (Left) --- */
+        .editor-panel {
+            width: 40%;
+            min-width: 350px;
+            background: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-tabs {
+            display: flex;
+            background: #ecf0f1;
+            padding: 10px 10px 0 10px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            background: #dcdcdc;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn.active {
+            background: var(--panel-bg);
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--panel-bg);
+            margin-bottom: -1px;
+            z-index: 1;
+        }
+
+        .editor-content {
+            padding: var(--spacing-lg);
+        }
+
+        .profile-renamer {
+            margin-bottom: var(--spacing-lg);
+            padding: var(--spacing-md);
+            background: #f0f8ff;
+            border: 1px solid #bde0fe;
+            border-radius: 6px;
+        }
+
+        .section-control {
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #f8f9fa;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--primary-color);
+        }
+
+        .section-body {
+            padding: var(--spacing-md);
+            display: none;
+        }
+
+        .section-body.open {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Dynamic Lists */
+        .entry-item {
+            border: 1px solid #eee;
+            background: #fafafa;
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            margin-bottom: var(--spacing-md);
+            position: relative;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary { background: var(--accent-color); color: white; }
+        .btn-primary:hover { background: #2980b9; }
+
+        .btn-danger { background: var(--danger-color); color: white; padding: 4px 10px; font-size: 0.8rem; }
+        .btn-danger:hover { background: #c0392b; }
+
+        .btn-outline { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); }
+        .btn-outline:hover { background: rgba(52, 152, 219, 0.1); }
+
+        .btn-block { width: 100%; justify-content: center; margin-top: 10px; }
+
+        .bullet-list { margin-top: 10px; }
+        .bullet-item { display: flex; gap: 5px; margin-bottom: 5px; }
+
+        /* --- Preview Panel (Right) --- */
+        .preview-panel {
+            flex: 1;
+            background: #525659;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .resume-page {
+            background: white;
+            width: var(--a4-width);
+            min-height: var(--a4-height);
+            padding: 40px 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-size: 10.5pt;
+            line-height: 1.5;
+            color: #222;
+            position: relative;
+        }
+
+        /* --- Resume Template Styles --- */
+        .res-header {
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .res-name {
+            font-size: 24pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .res-title {
+            font-size: 12pt;
+            color: #555;
+            font-weight: 500;
+            margin: 5px 0 10px 0;
+        }
+
+        .res-contact {
+            font-size: 9pt;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: #444;
+        }
+
+        .res-contact span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .res-section {
+            margin-bottom: 20px;
+        }
+
+        .res-section-title {
+            font-size: 11pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 3px;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .res-item {
+            margin-bottom: 12px;
+        }
+
+        .res-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2px;
+        }
+
+        .res-role { font-weight: 700; font-size: 10.5pt; }
+        .res-company { font-weight: 600; color: #444; }
+        .res-date { font-size: 9pt; color: #666; font-style: italic; }
+        .res-location { font-size: 9pt; color: #666; }
+
+        .res-bullets {
+            margin: 5px 0 0 0;
+            padding-left: 18px;
+            font-size: 10pt;
+        }
+        .res-bullets li { margin-bottom: 3px; }
+
+        /* Loading Overlay */
+        #loadingOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 1000;
+            font-size: 1.2rem;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .download-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--success-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+        .download-btn:hover { transform: translateY(-3px); background: #219150; }
+
+        .hidden { display: none !important; }
+
+        /* Icon SVG Helper */
+        .icon { width: 14px; height: 14px; fill: currentColor; vertical-align: middle; margin-right: 4px; }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; overflow-y: auto; }
+            .editor-panel { width: 100%; min-width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .preview-panel { height: auto; padding: 20px; }
+            .resume-page { width: 100%; min-height: auto; padding: 20px; font-size: 9pt; }
+            body { overflow-y: auto; height: auto; }
+            .download-btn { bottom: 20px; right: 20px; padding: 10px 20px; }
+            .hero-banner { display: none; } /* Hide banner on small screens to prioritize editor */
+        }
+        
+        /* Print Hide */
+        @media print {
+            .hero-banner, header { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+    <div style="width: 30px; height: 30px; border: 3px solid #fff; border-top: 3px solid transparent; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+    <div>Generating PDF...</div>
+    <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
+</div>
+
+<header>
+    <h1>
+        <svg class="icon" style="width:24px;height:24px" viewBox="0 0 24 24">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M16,13H8V11H16V13M16,17H8V15H16V17M13,9V3.5L18.5,9H13Z" />
+        </svg>
+        CV Architect
+    </h1>
+    <div style="font-size: 0.8rem; opacity: 0.8;">Offline Mode</div>
+</header>
+
+<!-- New Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-text-container">
+        <h2 class="hero-title">🚀 The Fastest Way to Design Your Professional Resume</h2>
+        <p class="hero-subtitle">Save time and effort with our instant, offline-ready builder. No sign-ups, no formatting hassles—just enter your details and export a perfect PDF in seconds.</p>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- EDITOR PANEL -->
+    <div class="editor-panel">
+        <div class="profile-tabs">
+            <button class="tab-btn active" id="tab-1" onclick="switchProfile(1)">Profile 1</button>
+            <button class="tab-btn" id="tab-2" onclick="switchProfile(2)">Profile 2</button>
+            <button class="tab-btn" id="tab-3" onclick="switchProfile(3)">Profile 3</button>
+        </div>
+
+        <div class="editor-content" id="formContainer">
+            <!-- Form will be injected here by JS -->
+        </div>
+    </div>
+
+    <!-- PREVIEW PANEL -->
+    <div class="preview-panel">
+        <div class="resume-page" id="resumePreview">
+            <!-- Resume Content injected here -->
+        </div>
+    </div>
+</div>
+
+<button class="download-btn" onclick="downloadPDF()">
+    <svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24">
+        <path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
+    </svg>
+    Download PDF
+</button>
+
+<script>
+    /* --- State Management --- */
+    let currentProfileId = 1;
+    let resumeData = {};
+
+    const defaultData = {
+        profileName: "",
+        personal: {
+            name: "John Doe",
+            title: "Senior Software Engineer",
+            email: "john.doe@example.com",
+            phone: "+1 234 567 8900",
+            location: "New York, NY",
+            linkedin: "linkedin.com/in/johndoe",
+            website: "johndoe.dev",
+            visible: true
+        },
+        summary: {
+            text: "Experienced software engineer with a proven track record in full-stack development. Skilled in JavaScript, Python, and cloud architectures. Committed to writing clean, maintainable code and delivering high-quality solutions.",
+            visible: true
+        },
+        experience: {
+            visible: true,
+            items: [
+                {
+                    company: "Tech Solutions Inc.",
+                    role: "Senior Developer",
+                    duration: "Jan 2020 - Present",
+                    location: "New York, NY",
+                    bullets: [
+                        "Led a team of 5 developers to rebuild the legacy e-commerce platform.",
+                        "Improved application performance by 40% through code optimization.",
+                        "Implemented CI/CD pipelines to automate deployment processes."
+                    ]
+                }
+            ]
+        },
+        projects: {
+            visible: true,
+            items: [
+                {
+                    name: "Project Alpha",
+                    description: "A real-time analytics dashboard for marketing data.",
+                    bullets: [
+                        "Built using React, Node.js, and WebSocket.",
+                        "Processed over 1M events per second with sub-second latency."
+                    ]
+                }
+            ]
+        },
+        education: {
+            visible: true,
+            items: [
+                {
+                    degree: "B.S. Computer Science",
+                    institution: "University of Technology",
+                    year: "2015 - 2019",
+                    location: "Boston, MA"
+                }
+            ]
+        },
+        skills: {
+            visible: true,
+            text: "JavaScript (ES6+), React, Node.js, Python, SQL, AWS, Docker, Git, Agile Methodologies"
+        },
+        certifications: {
+            visible: true,
+            items: [
+                {
+                    name: "AWS Certified Solutions Architect",
+                    issuer: "Amazon Web Services",
+                    year: "2021"
+                }
+            ]
+        }
+    };
+
+    /* --- Initialization --- */
+    window.onload = function() {
+        // Initialize Tabs from Storage
+        for(let i=1; i<=3; i++) {
+            const saved = localStorage.getItem(`resumeProfile${i}`);
+            if(saved) {
+                const data = JSON.parse(saved);
+                if(data.profileName) {
+                    document.getElementById(`tab-${i}`).innerText = data.profileName;
+                }
+            }
+        }
+        loadProfile(1);
+    };
+
+    /* --- Core Logic --- */
+    function switchProfile(id) {
+        currentProfileId = id;
+        
+        // Update Tabs UI
+        document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+            if(index + 1 === id) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+
+        loadProfile(id);
+    }
+
+    function loadProfile(id) {
+        const key = `resumeProfile${id}`;
+        const saved = localStorage.getItem(key);
+        
+        if (saved) {
+            resumeData = JSON.parse(saved);
+            // Ensure structure compatibility if fields are missing in old save
+            if(!resumeData.profileName) resumeData.profileName = `Profile ${id}`;
+        } else {
+            // Deep copy default
+            resumeData = JSON.parse(JSON.stringify(defaultData));
+            resumeData.profileName = `Profile ${id}`;
+        }
+        
+        renderForm();
+        renderPreview();
+    }
+
+    function saveData() {
+        const key = `resumeProfile${currentProfileId}`;
+        localStorage.setItem(key, JSON.stringify(resumeData));
+        
+        // Update Tab Name immediately
+        const tabBtn = document.getElementById(`tab-${currentProfileId}`);
+        if(tabBtn) tabBtn.innerText = resumeData.profileName || `Profile ${currentProfileId}`;
+
+        renderPreview(); 
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('resumePreview');
+        const overlay = document.getElementById('loadingOverlay');
+        
+        overlay.style.display = 'flex';
+
+        // Temporary styling fixes for PDF generation
+        // 1. Remove box-shadow (avoids artifacts)
+        // 2. Remove min-height (prevents blank 2nd page if content < A4)
+        // 3. Ensure width is strictly A4
+        const originalShadow = element.style.boxShadow;
+        const originalMinHeight = element.style.minHeight;
+        
+        element.style.boxShadow = 'none';
+        element.style.minHeight = 'auto'; 
+
+        const opt = {
+            margin:       0, // Zero margin, we rely on padding inside the element
+            filename:     `${resumeData.personal.name.replace(/\s+/g, '_')}_Resume.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 3, useCORS: true, letterRendering: true }, // Higher scale for better quality
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Wait a slight moment for overlay to render
+        setTimeout(() => {
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore original styles
+                element.style.boxShadow = originalShadow;
+                element.style.minHeight = originalMinHeight;
+                overlay.style.display = 'none';
+            }).catch(err => {
+                console.error(err);
+                alert("Error generating PDF. Please try again.");
+                element.style.boxShadow = originalShadow;
+                element.style.minHeight = originalMinHeight;
+                overlay.style.display = 'none';
+            });
+        }, 100);
+    }
+
+    /* --- Form Rendering --- */
+    function renderForm() {
+        const container = document.getElementById('formContainer');
+        container.innerHTML = '';
+
+        // Profile Renamer
+        const renamerDiv = document.createElement('div');
+        renamerDiv.className = 'profile-renamer';
+        renamerDiv.innerHTML = `
+            <div class="form-group" style="margin-bottom:0">
+                <label style="color:var(--primary-color)">Profile Name (e.g., "Full Stack", "Manager")</label>
+                <input type="text" value="${resumeData.profileName}" oninput="updateProfileName(this.value)" placeholder="Name this profile...">
+            </div>
+        `;
+        container.appendChild(renamerDiv);
+
+        // Personal Info
+        container.appendChild(createSectionHeader('Personal Information', 'personal'));
+        const personalBody = document.createElement('div');
+        personalBody.className = 'section-body open';
+        personalBody.id = 'body-personal';
+        personalBody.innerHTML = `
+            <div class="form-group"><label>Full Name</label><input type="text" value="${resumeData.personal.name}" oninput="updatePersonal('name', this.value)"></div>
+            <div class="form-group"><label>Job Title</label><input type="text" value="${resumeData.personal.title}" oninput="updatePersonal('title', this.value)"></div>
+            <div class="form-group"><label>Email</label><input type="email" value="${resumeData.personal.email}" oninput="updatePersonal('email', this.value)"></div>
+            <div class="form-group"><label>Phone</label><input type="text" value="${resumeData.personal.phone}" oninput="updatePersonal('phone', this.value)"></div>
+            <div class="form-group"><label>Location</label><input type="text" value="${resumeData.personal.location}" oninput="updatePersonal('location', this.value)"></div>
+            <div class="form-group"><label>LinkedIn / Link</label><input type="text" value="${resumeData.personal.linkedin}" oninput="updatePersonal('linkedin', this.value)"></div>
+        `;
+        container.appendChild(personalBody);
+
+        // Summary
+        container.appendChild(createSectionHeader('Professional Summary', 'summary'));
+        const summaryBody = document.createElement('div');
+        summaryBody.className = 'section-body';
+        summaryBody.id = 'body-summary';
+        summaryBody.innerHTML = `
+            <div class="form-group"><label>Summary</label><textarea oninput="updateSummary(this.value)">${resumeData.summary.text}</textarea></div>
+            <label><input type="checkbox" ${resumeData.summary.visible ? 'checked' : ''} onchange="toggleVisibility('summary')"> Show Section</label>
+        `;
+        container.appendChild(summaryBody);
+
+        // Experience
+        container.appendChild(createSectionHeader('Experience', 'experience'));
+        const expBody = document.createElement('div');
+        expBody.className = 'section-body';
+        expBody.id = 'body-experience';
+        expBody.innerHTML = `
+            <label class="form-group"><input type="checkbox" ${resumeData.experience.visible ? 'checked' : ''} onchange="toggleVisibility('experience')"> Show Section</label>
+            <div id="exp-list"></div>
+            <button class="btn btn-primary btn-block" onclick="addItem('experience')">+ Add Job</button>
+        `;
+        container.appendChild(expBody);
+        renderListItems('experience', expBody.querySelector('#exp-list'));
+
+        // Projects
+        container.appendChild(createSectionHeader('Projects', 'projects'));
+        const projBody = document.createElement('div');
+        projBody.className = 'section-body';
+        projBody.id = 'body-projects';
+        projBody.innerHTML = `
+            <label class="form-group"><input type="checkbox" ${resumeData.projects.visible ? 'checked' : ''} onchange="toggleVisibility('projects')"> Show Section</label>
+            <div id="proj-list"></div>
+            <button class="btn btn-primary btn-block" onclick="addItem('projects')">+ Add Project</button>
+        `;
+        container.appendChild(projBody);
+        renderListItems('projects', projBody.querySelector('#proj-list'));
+
+        // Education
+        container.appendChild(createSectionHeader('Education', 'education'));
+        const eduBody = document.createElement('div');
+        eduBody.className = 'section-body';
+        eduBody.id = 'body-education';
+        eduBody.innerHTML = `
+            <label class="form-group"><input type="checkbox" ${resumeData.education.visible ? 'checked' : ''} onchange="toggleVisibility('education')"> Show Section</label>
+            <div id="edu-list"></div>
+            <button class="btn btn-primary btn-block" onclick="addItem('education')">+ Add Education</button>
+        `;
+        container.appendChild(eduBody);
+        renderListItems('education', eduBody.querySelector('#edu-list'));
+
+        // Skills
+        container.appendChild(createSectionHeader('Skills', 'skills'));
+        const skillsBody = document.createElement('div');
+        skillsBody.className = 'section-body';
+        skillsBody.id = 'body-skills';
+        skillsBody.innerHTML = `
+            <div class="form-group"><label>Skills List</label><textarea oninput="updateSkills(this.value)">${resumeData.skills.text}</textarea></div>
+            <label><input type="checkbox" ${resumeData.skills.visible ? 'checked' : ''} onchange="toggleVisibility('skills')"> Show Section</label>
+        `;
+        container.appendChild(skillsBody);
+
+        // Certifications
+        container.appendChild(createSectionHeader('Certifications', 'certifications'));
+        const certBody = document.createElement('div');
+        certBody.className = 'section-body';
+        certBody.id = 'body-certifications';
+        certBody.innerHTML = `
+            <label class="form-group"><input type="checkbox" ${resumeData.certifications.visible ? 'checked' : ''} onchange="toggleVisibility('certifications')"> Show Section</label>
+            <div id="cert-list"></div>
+            <button class="btn btn-primary btn-block" onclick="addItem('certifications')">+ Add Certification</button>
+        `;
+        container.appendChild(certBody);
+        renderListItems('certifications', certBody.querySelector('#cert-list'));
+    }
+
+    function createSectionHeader(title, id) {
+        const div = document.createElement('div');
+        div.className = 'section-control';
+        div.innerHTML = `
+            <div class="section-header" onclick="toggleSection('body-${id}')">
+                <h3>${title}</h3>
+                <span>▼</span>
+            </div>
+        `;
+        return div;
+    }
+
+    function toggleSection(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('open');
+    }
+
+    /* --- List Rendering Helpers --- */
+    function renderListItems(type, container) {
+        container.innerHTML = '';
+        resumeData[type].items.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'entry-item';
+            
+            let content = '';
+            
+            if (type === 'experience') {
+                content = `
+                    <div class="form-group"><input placeholder="Company" value="${item.company}" oninput="updateItem('${type}', ${index}, 'company', this.value)"></div>
+                    <div class="form-group"><input placeholder="Role" value="${item.role}" oninput="updateItem('${type}', ${index}, 'role', this.value)"></div>
+                    <div class="form-group"><input placeholder="Duration" value="${item.duration}" oninput="updateItem('${type}', ${index}, 'duration', this.value)"></div>
+                    <div class="form-group"><input placeholder="Location" value="${item.location}" oninput="updateItem('${type}', ${index}, 'location', this.value)"></div>
+                    <label>Bullet Points:</label>
+                    <div class="bullet-list" id="bullets-${type}-${index}"></div>
+                    <button class="btn btn-outline btn-block" onclick="addBullet('${type}', ${index})">+ Add Bullet</button>
+                `;
+            } else if (type === 'projects') {
+                content = `
+                    <div class="form-group"><input placeholder="Project Name" value="${item.name}" oninput="updateItem('${type}', ${index}, 'name', this.value)"></div>
+                    <div class="form-group"><textarea placeholder="Description" oninput="updateItem('${type}', ${index}, 'description', this.value)">${item.description}</textarea></div>
+                    <label>Bullet Points:</label>
+                    <div class="bullet-list" id="bullets-${type}-${index}"></div>
+                    <button class="btn btn-outline btn-block" onclick="addBullet('${type}', ${index})">+ Add Bullet</button>
+                `;
+            } else if (type === 'education') {
+                content = `
+                    <div class="form-group"><input placeholder="Degree" value="${item.degree}" oninput="updateItem('${type}', ${index}, 'degree', this.value)"></div>
+                    <div class="form-group"><input placeholder="Institution" value="${item.institution}" oninput="updateItem('${type}', ${index}, 'institution', this.value)"></div>
+                    <div class="form-group"><input placeholder="Year" value="${item.year}" oninput="updateItem('${type}', ${index}, 'year', this.value)"></div>
+                    <div class="form-group"><input placeholder="Location" value="${item.location || ''}" oninput="updateItem('${type}', ${index}, 'location', this.value)"></div>
+                `;
+            } else if (type === 'certifications') {
+                content = `
+                    <div class="form-group"><input placeholder="Certification Name" value="${item.name}" oninput="updateItem('${type}', ${index}, 'name', this.value)"></div>
+                    <div class="form-group"><input placeholder="Issuer" value="${item.issuer}" oninput="updateItem('${type}', ${index}, 'issuer', this.value)"></div>
+                    <div class="form-group"><input placeholder="Year" value="${item.year}" oninput="updateItem('${type}', ${index}, 'year', this.value)"></div>
+                `;
+            }
+
+            content += `<button class="btn btn-danger" style="margin-top:10px" onclick="deleteItem('${type}', ${index})">Remove Entry</button>`;
+            
+            div.innerHTML = content;
+            container.appendChild(div);
+
+            // Render Bullets if applicable
+            if (item.bullets) {
+                const bulletContainer = div.querySelector(`#bullets-${type}-${index}`);
+                item.bullets.forEach((bullet, bIndex) => {
+                    const bDiv = document.createElement('div');
+                    bDiv.className = 'bullet-item';
+                    bDiv.innerHTML = `
+                        <input type="text" value="${bullet}" oninput="updateBullet('${type}', ${index}, ${bIndex}, this.value)">
+                        <button class="btn btn-danger" onclick="deleteBullet('${type}', ${index}, ${bIndex})">X</button>
+                    `;
+                    bulletContainer.appendChild(bDiv);
+                });
+            }
+        });
+    }
+
+    /* --- Data Update Functions --- */
+    function updateProfileName(value) {
+        resumeData.profileName = value;
+        saveData();
+    }
+
+    function updatePersonal(field, value) {
+        resumeData.personal[field] = value;
+        saveData();
+    }
+
+    function updateSummary(value) {
+        resumeData.summary.text = value;
+        saveData();
+    }
+
+    function updateSkills(value) {
+        resumeData.skills.text = value;
+        saveData();
+    }
+
+    function toggleVisibility(section) {
+        resumeData[section].visible = !resumeData[section].visible;
+        saveData();
+    }
+
+    function addItem(type) {
+        const emptyItem = type === 'experience' ? { company: "New Company", role: "Role", duration: "Dates", location: "City", bullets: [] } :
+                          type === 'projects' ? { name: "New Project", description: "Desc", bullets: [] } :
+                          type === 'education' ? { degree: "Degree", institution: "School", year: "Year" } :
+                          { name: "Cert Name", issuer: "Issuer", year: "Year" };
+        
+        resumeData[type].items.push(emptyItem);
+        saveData();
+        const bodyMap = { 'experience': '#exp-list', 'projects': '#proj-list', 'education': '#edu-list', 'certifications': '#cert-list' };
+        renderListItems(type, document.querySelector(bodyMap[type]));
+    }
+
+    function deleteItem(type, index) {
+        if(confirm('Delete this entry?')) {
+            resumeData[type].items.splice(index, 1);
+            saveData();
+            const bodyMap = { 'experience': '#exp-list', 'projects': '#proj-list', 'education': '#edu-list', 'certifications': '#cert-list' };
+            renderListItems(type, document.querySelector(bodyMap[type]));
+        }
+    }
+
+    function updateItem(type, index, field, value) {
+        resumeData[type].items[index][field] = value;
+        saveData();
+    }
+
+    function addBullet(type, index) {
+        resumeData[type].items[index].bullets.push("New detail...");
+        saveData();
+        const bodyMap = { 'experience': '#exp-list', 'projects': '#proj-list' };
+        renderListItems(type, document.querySelector(bodyMap[type]));
+    }
+
+    function deleteBullet(type, itemIndex, bulletIndex) {
+        resumeData[type].items[itemIndex].bullets.splice(bulletIndex, 1);
+        saveData();
+        const bodyMap = { 'experience': '#exp-list', 'projects': '#proj-list' };
+        renderListItems(type, document.querySelector(bodyMap[type]));
+    }
+
+    function updateBullet(type, itemIndex, bulletIndex, value) {
+        resumeData[type].items[itemIndex].bullets[bulletIndex] = value;
+        saveData();
+    }
+
+    /* --- Preview Rendering --- */
+    function renderPreview() {
+        const r = resumeData;
+        const p = r.personal;
+        const preview = document.getElementById('resumePreview');
+
+        // Helper for consistent icons in PDF
+        const iconStyle = `width="14" height="14" fill="#444" style="vertical-align: middle; margin-right: 5px;"`;
+
+        let html = `
+            <div class="res-header">
+                <h1 class="res-name">${p.name}</h1>
+                <div class="res-title">${p.title}</div>
+                <div class="res-contact">
+                    ${p.email ? `<span>
+                        <svg viewBox="0 0 24 24" ${iconStyle}><path d="M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z" /></svg>
+                        ${p.email}</span>` : ''}
+                    ${p.phone ? `<span>
+                        <svg viewBox="0 0 24 24" ${iconStyle}><path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z" /></svg>
+                        ${p.phone}</span>` : ''}
+                    ${p.location ? `<span>
+                        <svg viewBox="0 0 24 24" ${iconStyle}><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z" /></svg>
+                        ${p.location}</span>` : ''}
+                    ${p.linkedin ? `<span>
+                        <svg viewBox="0 0 24 24" ${iconStyle}><path d="M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H19M18.5,18.5V13.2C18.5,11.4 17,10.96 15.93,10.96C15,10.96 14.1,11.46 13.7,11.97V11.1H12V18.5H13.7V14C13.7,12.93 14.8,12.7 15.16,12.7C15.6,12.7 16.7,12.9 16.7,14V18.5H18.5M8.5,18.5V11.1H6.75V18.5H8.5M7.6,10C8.15,10 8.6,9.55 8.6,9C8.6,8.45 8.15,8 7.6,8C7.05,8 6.6,8.45 6.6,9C6.6,9.55 7.05,10 7.6,10Z" /></svg>
+                        ${p.linkedin}</span>` : ''}
+                </div>
+            </div>
+        `;
+
+        // Summary
+        if (r.summary.visible && r.summary.text) {
+            html += `
+                <div class="res-section">
+                    <div class="res-section-title">Professional Profile</div>
+                    <div class="res-item">${r.summary.text}</div>
+                </div>
+            `;
+        }
+
+        // Experience
+        if (r.experience.visible && r.experience.items.length > 0) {
+            html += `<div class="res-section"><div class="res-section-title">Experience</div>`;
+            r.experience.items.forEach(item => {
+                html += `
+                    <div class="res-item">
+                        <div class="res-item-header">
+                            <div><span class="res-role">${item.role}</span> | <span class="res-company">${item.company}</span></div>
+                            <div class="res-date">${item.duration}</div>
+                        </div>
+                        ${item.location ? `<div class="res-location">${item.location}</div>` : ''}
+                        ${item.bullets && item.bullets.length ? `
+                            <ul class="res-bullets">
+                                ${item.bullets.map(b => `<li>${b}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        // Projects
+        if (r.projects.visible && r.projects.items.length > 0) {
+            html += `<div class="res-section"><div class="res-section-title">Projects</div>`;
+            r.projects.items.forEach(item => {
+                html += `
+                    <div class="res-item">
+                        <div class="res-role">${item.name}</div>
+                        <div>${item.description}</div>
+                        ${item.bullets && item.bullets.length ? `
+                            <ul class="res-bullets">
+                                ${item.bullets.map(b => `<li>${b}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        // Education
+        if (r.education.visible && r.education.items.length > 0) {
+            html += `<div class="res-section"><div class="res-section-title">Education</div>`;
+            r.education.items.forEach(item => {
+                html += `
+                    <div class="res-item">
+                        <div class="res-item-header">
+                            <span class="res-role">${item.institution}</span>
+                            <span class="res-date">${item.year}</span>
+                        </div>
+                        <div>${item.degree}</div>
+                        ${item.location ? `<div class="res-location">${item.location}</div>` : ''}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        // Skills
+        if (r.skills.visible && r.skills.text) {
+            html += `
+                <div class="res-section">
+                    <div class="res-section-title">Technical Skills</div>
+                    <div class="res-item">${r.skills.text}</div>
+                </div>
+            `;
+        }
+
+        // Certifications
+        if (r.certifications.visible && r.certifications.items.length > 0) {
+            html += `<div class="res-section"><div class="res-section-title">Certifications</div>`;
+            r.certifications.items.forEach(item => {
+                html += `
+                    <div class="res-item">
+                        <div class="res-item-header">
+                            <span class="res-role">${item.name}</span>
+                            <span class="res-date">${item.year}</span>
+                        </div>
+                        <div>${item.issuer}</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        preview.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
